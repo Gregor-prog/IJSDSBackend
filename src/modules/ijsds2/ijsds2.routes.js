@@ -68,4 +68,7 @@ router.get("/production/:articleId/runs/latest", authorize("editor", "admin"), v
 router.post("/production/:articleId/runs", authorize("editor", "admin"), validateUuid("articleId"), c.startProduction);
 router.post("/production/runs/:runId/approvals", authorize("editor", "admin"), validateUuid("runId"), c.approveProduction);
 
+router.get("/submissions/:submissionId/ai-editorial-review", authorize("editor", "admin"), c.getEditorialAiReview);
+router.post("/submissions/:submissionId/ai-editorial-review", authorize("editor", "admin"), c.triggerEditorialAiReview);
+
 export default router;

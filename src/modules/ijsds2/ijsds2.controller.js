@@ -18,6 +18,7 @@ import { requestWithdrawal, listMyWithdrawals, listWithdrawals, processWithdrawa
 import { getActiveConfig, updateConfig, listConfigHistory } from "./integrity.config.js";
 import { getActiveAiRouting, updateAiRouting, listAiRoutingHistory } from "./aiRouting.config.js";
 import * as production from "./production.service.js";
+import { getLatestAiEditorialReview, runAiEditorialReview } from "./editorialReviewAi.service.js";
 
 const wrap = (fn) => async (req, res, next) => {
   try {
@@ -227,6 +228,11 @@ export const releaseNow = wrap(async (req) => releaseArticleNow({ articleId: req
 
 export const getConfig = wrap(async () => ({ active: await getActiveConfig(), history: await listConfigHistory() }));
 export const putConfig = wrap(async (req) => updateConfig(req.body?.config ?? {}, { userId: req.user.id, reason: req.body?.reason }));
+
+// ── Editor AI-Assisted Peer Review (Editorial Production Guide) ─────────────────────
+
+export const getEditorialAiReview = wrap(async (req) => getLatestAiEditorialReview(req.params.submissionId));
+export const triggerEditorialAiReview = wrap(async (req) => runAiEditorialReview(req.params.submissionId));
 
 export const getAiRouting = wrap(async () => ({ active: await getActiveAiRouting(), history: await listAiRoutingHistory() }));
 export const putAiRouting = wrap(async (req) => updateAiRouting(req.body?.config ?? {}, { userId: req.user.id, reason: req.body?.reason }));
