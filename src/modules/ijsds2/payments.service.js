@@ -79,7 +79,7 @@ export const settlePayment = async ({ reference, gate, manuscriptId, payerUserId
       }
 
       const fresh = await db.manuscript.findUnique({ where: { id: manuscriptId } });
-      if (fresh.current_state !== expectedFrom) {
+      if (gate === "GATE_1" && fresh.current_state !== expectedFrom) {
         // Real money arrived that we cannot apply (e.g. double payment). Keep the evidence
         // for refund/reconciliation; apply no side effects.
         await db.paymentLedger.create({
@@ -115,28 +115,32 @@ export const settlePayment = async ({ reference, gate, manuscriptId, payerUserId
         return { gate, ...scheduled, manuscriptId };
       }
 
-      // GATE_2: split + referral commission + state, atomically.
-      // Same four-way split for both tracks; Global Card is split in the same proportions.
+      // GATE_2 (Publication Fee): open in any manuscript state. Record split + referral commission + paid flags atomically.
       await db.gate2DistributionLedger.create({
         data: { manuscript_id: manuscriptId, payment_ledger_id: ledger.id, ...computeGate2Split(ledgerNaira) },
       });
       let referralCredited = false;
       if (fresh.referred_by_reviewer_id) {
-        await db.referralPayoutLedger.create({
-          data: {
-            reviewer_id: fresh.referred_by_reviewer_id,
-            manuscript_id: manuscriptId,
-            amount_naira: FINANCIALS.REFERRAL_COMMISSION_NAIRA,
-            status: "CREDITED",
-          },
-        });
-        await db.reviewerProfile.update({
-          where: { id: fresh.referred_by_reviewer_id },
-          data: { wallet_balance_naira: { increment: FINANCIALS.REFERRAL_COMMISSION_NAIRA } },
-        });
-        referralCredited = true;
+        const existingRef = await db.referralPayoutLedger.findUnique({ where: { manuscript_id: manuscriptId } });
+        if (!existingRef) {
+          await db.referralPayoutLedger.create({
+            data: {
+              reviewer_id: fresh.referred_by_reviewer_id,
+              manuscript_id: manuscriptId,
+              amount_naira: FINANCIALS.REFERRAL_COMMISSION_NAIRA,
+              status: "CREDITED",
+            },
+          });
+          await db.reviewerProfile.update({
+            where: { id: fresh.referred_by_reviewer_id },
+            data: { wallet_balance_naira: { increment: FINANCIALS.REFERRAL_COMMISSION_NAIRA } },
+          });
+          referralCredited = true;
+        }
       }
-      await transitionManuscript(db, manuscriptId, "AUDIT_PASSED_PENDING_APC", "APC_PAID", {}, { reason: "Gate 2 APC settled", metadata: { reference } });
+      if (fresh.current_state === "AUDIT_PASSED_PENDING_APC") {
+        await transitionManuscript(db, manuscriptId, "AUDIT_PASSED_PENDING_APC", "APC_PAID", {}, { reason: "Gate 2 APC settled", metadata: { reference } });
+      }
       await db.article.updateMany({ where: { submissions: { some: { id: fresh.submission_id } } }, data: { processing_fee: true, processing_reference: reference, processing_currency: "NGN" } });
       await db.submission.update({ where: { id: fresh.submission_id }, data: { processing_fee: true } });
       return { gate, manuscriptId, referralCredited, track, splitRecorded: true };
