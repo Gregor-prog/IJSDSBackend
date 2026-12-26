@@ -1,4 +1,5 @@
 import prisma from "../../config/prisma.js";
+import { cleanAuthorName } from "../../lib/authorNames.js";
 
 const FRONTEND_URL = process.env.FRONTEND_URL ?? "https://www.ijsds.org";
 
@@ -77,14 +78,11 @@ export const getAllPublishedArticles = async () => {
   });
 };
 
-export const cleanDegreeAndTitles = (name) => {
-  if (!name) return "";
-  return String(name)
-    .replace(/\s*\((?:PhD|Ph\.D\.|Ph\.D|Dr\.|MSc|BSc)\)\s*/gi, " ")
-    .replace(/\b(?:Dr\.|Dr|Prof\.|Professor|Engr\.|Rev\.|Mr\.|Mrs\.|Ms\.)\s+/gi, "")
-    .replace(/,\s*$/g, "")
-    .trim();
-};
+/**
+ * Strips honorifics, titles and degrees from an author name ("Dr. Ada Obi (PhD)" -> "Ada Obi").
+ * Used by the scholar pages, OAI-PMH, DOAJ and Crossref outputs. See src/lib/authorNames.js.
+ */
+export const cleanDegreeAndTitles = (name) => cleanAuthorName(name);
 
 export const cleanTitleForScholar = (title) => {
   if (!title) return "";
