@@ -6,14 +6,19 @@ import {
   upload,
   uploadToSupabase,
 } from "../../middleware/fileInterceptor.middleware.js";
+import { requireSubmissionsOpen, submissionsStatus } from "../../lib/submissionsWindow.js";
 
 const router = Router();
+
+// Public: is IJSDS accepting new submissions? (Read by the website's Submit page.)
+router.get("/status", submissionsStatus);
 
 router.use(authenticate);
 
 router.get("/", list);
 router.get("/:id", getOne);
-router.post("/", upload.single("file"), uploadToSupabase, create);
+// New submissions are refused while closed, before the file is uploaded.
+router.post("/", requireSubmissionsOpen, upload.single("file"), uploadToSupabase, create);
 router.patch("/:id", update);
 router.post("/sync-all-to-sheets", authorize("editor", "admin"), syncAllToSheets);
 router.post("/:id/sync-sheets", authorize("editor", "admin"), syncOneToSheets);
