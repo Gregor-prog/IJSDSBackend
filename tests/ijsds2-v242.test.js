@@ -34,12 +34,12 @@ import { evaluateProfileVerification } from "../src/modules/profiles/profiles.se
 test("ai routing defaults use OpenAI paid commercial API cascade and gate Stage 4 off", () => {
   assert.equal(DEFAULT_AI_ROUTING.requireCommercialPaidTier, true);
   assert.equal(DEFAULT_AI_ROUTING.routes.stage2a_screening.provider, "openai");
-  assert.equal(DEFAULT_AI_ROUTING.routes.stage2a_screening.model, "gpt-5-mini");
+  assert.equal(DEFAULT_AI_ROUTING.routes.stage2a_screening.model, "gpt-6.1-terra");
   assert.equal(DEFAULT_AI_ROUTING.routes.stage2e_embeddings.model, "text-embedding-3-small");
-  assert.equal(DEFAULT_AI_ROUTING.routes.stage2f_synthesis.model, "gpt-5");
+  assert.equal(DEFAULT_AI_ROUTING.routes.stage2f_synthesis.model, "gpt-6.2-sol");
   assert.equal(DEFAULT_AI_ROUTING.routes.stage6a_copyedit.provider, "openai");
-  assert.equal(DEFAULT_AI_ROUTING.routes.stage6a_copyedit.model, "gpt-5");
-  assert.equal(DEFAULT_AI_ROUTING.routes.stage6e_visual_qa.model, "gpt-5");
+  assert.equal(DEFAULT_AI_ROUTING.routes.stage6a_copyedit.model, "gpt-6.2-sol");
+  assert.equal(DEFAULT_AI_ROUTING.routes.stage6e_visual_qa.model, "gpt-6.2-sol");
   assert.equal(DEFAULT_AI_ROUTING.routes.stage4a_analysis.enabled, false);
   assert.doesNotThrow(() => validateAiRouting(DEFAULT_AI_ROUTING));
 });
@@ -132,7 +132,7 @@ test("aiGateway falls back cleanly when primary model/provider fails", async () 
       fetchImpl: async (_url, init) => {
         const body = JSON.parse(init.body);
         calls.push(body.model);
-        if (body.model === "gpt-5-mini") {
+        if (body.model === "gpt-6.1-terra") {
           return { ok: false, status: 503, text: async () => "overloaded" };
         }
         return {
@@ -145,11 +145,11 @@ test("aiGateway falls back cleanly when primary model/provider fails", async () 
       },
     },
   );
-  assert.deepEqual(calls, ["gpt-5-mini", "gpt-5"]);
+  assert.deepEqual(calls, ["gpt-6.1-terra", "gpt-6.2-sol"]);
   assert.equal(res.provider, "openai");
-  assert.equal(res.model, "gpt-5");
+  assert.equal(res.model, "gpt-6.2-sol");
   assert.deepEqual(res.output, { inScope: true });
-  assert.ok(estimateCostUsd("gpt-5", 2000, 200) > 0);
+  assert.ok(estimateCostUsd("gpt-6.2-sol", 2000, 200) > 0);
 });
 
 test("aiGateway enforces per-manuscript USD budget cap before calling any provider", async () => {
@@ -342,7 +342,7 @@ test("Stage 2A screening (gpt-5-mini) and Stage 2F synthesis (gpt-5) return stru
     },
   );
   assert.equal(screening.inScope, true);
-  assert.equal(screening.provenance.model, "gpt-5-mini");
+  assert.equal(screening.provenance.model, "gpt-6.1-terra");
 
   const synthesis = await runStage2fSynthesis(
     {
@@ -379,7 +379,7 @@ test("Stage 2A screening (gpt-5-mini) and Stage 2F synthesis (gpt-5) return stru
       }),
     },
   );
-  assert.equal(synthesis.provenance.model, "gpt-5");
+  assert.equal(synthesis.provenance.model, "gpt-6.2-sol");
   assert.equal(synthesis.authorGuidance.length, 1);
 });
 
@@ -556,7 +556,7 @@ test("Stage 6 end-to-end: archive-calibrated PDF with dynamic Vol/Iss -> PDF-byt
     },
   );
   assert.equal(d03.skipped, false);
-  assert.equal(d03.model, "gpt-5");
+  assert.equal(d03.model, "gpt-6.2-sol");
   assert.equal(sentImageParts, qaPages.length);
   assert.deepEqual(d03.findings, []);
 });

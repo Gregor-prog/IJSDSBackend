@@ -9,8 +9,8 @@ export const VALID_PROVIDERS = Object.freeze(["openai", "anthropic", "google", "
  *
  * Uses a single direct commercial paid API key (`OPENAI_API_KEY`):
  *  - `text-embedding-3-small` (1536 dims) for pgvector citation & reviewer similarity
- *  - `gpt-5-mini` for fast structured extraction, classification, and layout planning
- *  - `gpt-5` for intricate scholarly reasoning, final copyedit diffs, and Vision QA
+ *  - `gpt-6.1-terra` (replaced gpt-5-mini, retired 11 Dec 2026) for fast structured extraction, classification, and layout planning
+ *  - `gpt-6.2-sol` (replaced gpt-5) for intricate scholarly reasoning, final copyedit diffs, and Vision QA
  * No consumer/free tiers; no training on unpublished manuscripts.
  */
 export const DEFAULT_AI_ROUTING = Object.freeze({
@@ -20,9 +20,9 @@ export const DEFAULT_AI_ROUTING = Object.freeze({
   routes: {
     stage2a_screening: {
       provider: "openai",
-      model: "gpt-5-mini",
+      model: "gpt-6.1-terra",
       fallbackProvider: "openai",
-      fallbackModel: "gpt-5",
+      fallbackModel: "gpt-6.2-sol",
       promptVersion: "v1.0.0",
       useBatchApi: false,
       enabled: true,
@@ -40,9 +40,9 @@ export const DEFAULT_AI_ROUTING = Object.freeze({
     },
     stage2f_synthesis: {
       provider: "openai",
-      model: "gpt-5",
+      model: "gpt-6.2-sol",
       fallbackProvider: "openai",
-      fallbackModel: "gpt-5-mini",
+      fallbackModel: "gpt-6.1-terra",
       promptVersion: "v1.0.0",
       useBatchApi: true,
       enabled: true,
@@ -50,9 +50,9 @@ export const DEFAULT_AI_ROUTING = Object.freeze({
     },
     stage3a_profile: {
       provider: "openai",
-      model: "gpt-5-mini",
+      model: "gpt-6.1-terra",
       fallbackProvider: "openai",
-      fallbackModel: "gpt-5",
+      fallbackModel: "gpt-6.2-sol",
       promptVersion: "v1.0.0",
       useBatchApi: false,
       enabled: true,
@@ -60,7 +60,7 @@ export const DEFAULT_AI_ROUTING = Object.freeze({
     },
     stage4a_analysis: {
       provider: "openai",
-      model: "gpt-5",
+      model: "gpt-6.2-sol",
       fallbackProvider: null,
       fallbackModel: null,
       promptVersion: "v1.0.0",
@@ -70,7 +70,7 @@ export const DEFAULT_AI_ROUTING = Object.freeze({
     },
     stage4c_synthesis: {
       provider: "openai",
-      model: "gpt-5",
+      model: "gpt-6.2-sol",
       fallbackProvider: null,
       fallbackModel: null,
       promptVersion: "v1.0.0",
@@ -80,7 +80,7 @@ export const DEFAULT_AI_ROUTING = Object.freeze({
     },
     stage4e_revision_verify: {
       provider: "openai",
-      model: "gpt-5",
+      model: "gpt-6.2-sol",
       fallbackProvider: null,
       fallbackModel: null,
       promptVersion: "v1.0.0",
@@ -90,9 +90,9 @@ export const DEFAULT_AI_ROUTING = Object.freeze({
     },
     stage6a_copyedit: {
       provider: "openai",
-      model: "gpt-5",
+      model: "gpt-6.2-sol",
       fallbackProvider: "openai",
-      fallbackModel: "gpt-5-mini",
+      fallbackModel: "gpt-6.1-terra",
       promptVersion: "v1.0.0",
       useBatchApi: false,
       enabled: true,
@@ -100,9 +100,9 @@ export const DEFAULT_AI_ROUTING = Object.freeze({
     },
     stage6b_template_select: {
       provider: "openai",
-      model: "gpt-5-mini",
+      model: "gpt-6.1-terra",
       fallbackProvider: "openai",
-      fallbackModel: "gpt-5",
+      fallbackModel: "gpt-6.2-sol",
       promptVersion: "v1.0.0",
       useBatchApi: false,
       enabled: true,
@@ -110,9 +110,9 @@ export const DEFAULT_AI_ROUTING = Object.freeze({
     },
     stage6c_layout_plan: {
       provider: "openai",
-      model: "gpt-5-mini",
+      model: "gpt-6.1-terra",
       fallbackProvider: "openai",
-      fallbackModel: "gpt-5",
+      fallbackModel: "gpt-6.2-sol",
       promptVersion: "v1.0.0",
       useBatchApi: false,
       enabled: true,
@@ -120,9 +120,9 @@ export const DEFAULT_AI_ROUTING = Object.freeze({
     },
     stage6e_visual_qa: {
       provider: "openai",
-      model: "gpt-5",
+      model: "gpt-6.2-sol",
       fallbackProvider: "openai",
-      fallbackModel: "gpt-5-mini",
+      fallbackModel: "gpt-6.1-terra",
       promptVersion: "v1.0.0",
       useBatchApi: false,
       enabled: true,

@@ -4,6 +4,7 @@ import { StorageService } from "../../services/storage.service.js";
 import { httpError } from "./ijsds2.constants.js";
 import { fetchFileBuffer, extractText, parseManuscriptText, extractDocxStructured } from "./manuscriptParser.js";
 import { invokeStructuredTask } from "./aiGateway.service.js";
+import { getActiveAiRouting } from "./aiRouting.config.js";
 import {
   ARCHIVE_TEMPLATE_PROVENANCE,
   JOURNAL_CONSTANTS,
@@ -309,12 +310,13 @@ export const triggerCopyeditRun = async (articleId) => {
   );
 
   // Create a RUNNING job immediately so Azure/HTTP proxies never time out on long manuscripts.
+  const copyeditRoute = (await getActiveAiRouting()).routes?.stage6a_copyedit ?? {};
   const pendingRun = await prisma.copyeditRun.create({
     data: {
       article_id: article.id,
       manuscript_id: manuscript?.id ?? null,
-      provider: "openai",
-      model: "gpt-5",
+      provider: copyeditRoute.provider ?? "openai",
+      model: copyeditRoute.model ?? "gpt-6.2-sol",
       prompt_version: "v1.0.0",
       status: "RUNNING",
       accepted_content_hash: acceptedContentHash,

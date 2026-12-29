@@ -17,6 +17,10 @@ import { getActiveAiRouting } from "./aiRouting.config.js";
 const MODEL_RATES_PER_MTOK = Object.freeze({
   "gpt-5": { input: 1.25, output: 10.0 },
   "gpt-5-mini": { input: 0.25, output: 2.0 },
+  // gpt-5 / gpt-5-mini were shut down on 11 Dec 2026. Rates below are conservative placeholders
+  // until checked against the OpenAI pricing page.
+  "gpt-6.2-sol": { input: 2.0, output: 10.0 },
+  "gpt-6.1-terra": { input: 0.4, output: 2.0 },
   "gpt-6.1-sol": { input: 2.0, output: 10.0 },
   "claude-sonnet-5-5": { input: 2.0, output: 10.0 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5 },
